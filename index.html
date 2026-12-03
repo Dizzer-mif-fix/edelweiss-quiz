@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f0b">
+  <title>Знай — учись в своём темпе</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e6edf3;
+      --muted: #8b949e;
+      --paper: #0d1117;
+      --white: #161b22;
+      --line: #30363d;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --accent-bg: #1b2635;
+      --mint: #1f242c;
+      --green: #3fb950;
+      --red: #f85149;
+      --shadow: 0 18px 48px rgba(0, 0, 0, .4);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(88, 166, 255, .35);
+      outline-offset: 2px;
+    }
+    .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; display: flex; flex-direction: column; gap: 30px;
+      height: 100vh; padding: 28px 18px; background: var(--white); border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px; }
+    .brand-mark {
+      display: grid; width: 39px; height: 39px; place-items: center; border-radius: 13px;
+      color: #0d1117; background: var(--accent); font-weight: 900; font-size: 20px;
+    }
+    .brand-name { font-size: 20px; font-weight: 850; letter-spacing: -.7px; }
+    .brand-name span { color: var(--accent); }
+    .nav-label { padding: 0 12px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+    .nav-list { display: grid; gap: 6px; margin-top: -22px; }
+    .nav-button {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px;
+      border: 0; border-radius: 11px; color: var(--muted); background: transparent; text-align: left;
+      font-size: 14px; font-weight: 650; transition: .15s ease;
+    }
+    .nav-button:hover { color: var(--ink); background: #1f242c; }
+    .nav-button.active { color: var(--accent-hover); background: var(--accent-bg); }
+    .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+    .sidebar-bottom { margin-top: auto; }
+    .backup-card { padding: 16px; border-radius: 16px; background: #1b2532; }
+    .backup-card strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .backup-card p { margin: 0 0 13px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .main { width: min(1120px, 100%); margin: 0 auto; padding: 38px 44px 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 30px; }
+    .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -1px; }
+    .topbar-note { color: var(--muted); font-size: 13px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+      padding: 10px 15px; border: 1px solid var(--line); border-radius: 11px; color: var(--ink);
+      background: var(--white); font-size: 13px; font-weight: 750; transition: .15s ease;
+    }
+    .button:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(0,0,0,.25); }
+    .button.primary { color: #0d1117; border-color: var(--accent); background: var(--accent); }
+    .button.primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+    .button.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .button.danger { color: var(--red); }
+    .button.small { min-height: 34px; padding: 7px 10px; font-size: 12px; }
+    .button:disabled { cursor: not-allowed; opacity: .48; transform: none; box-shadow: none; }
+    .hero {
+      position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 160px;
+      align-items: center; gap: 20px; min-height: 225px; padding: 34px 40px; border-radius: 22px;
+      color: var(--ink); background: linear-gradient(115deg, #111923 0%, #172331 56%, #1c2a39 100%);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, .24);
+    }
+    .hero::after {
+      position: absolute; right: 88px; bottom: -132px; width: 280px; height: 280px; border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%; content: "";
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 560px; }
+    .hero-kicker { margin: 0 0 10px; color: #a5d6ff; font-size: 12px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; }
+    .hero h2 { margin: 0 0 10px; font-size: clamp(25px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -1.2px; }
+    .hero p { margin: 0 0 22px; color: #c9d1d9; font-size: 14px; line-height: 1.6; }
+    .hero .button { border: 0; color: var(--accent-hover); }
+    .hero-doodle { position: relative; z-index: 1; display: grid; width: 126px; height: 126px; place-items: center; border-radius: 36px; background: rgba(255,255,255,.15); font-size: 62px; transform: rotate(7deg); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 32px 0 15px; }
+    .section-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.4px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .stat-card { display: flex; align-items: center; gap: 13px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
+    .stat-icon { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 13px; background: var(--accent-bg); font-size: 20px; }
+    .stat-card:nth-child(2) .stat-icon { background: #152732; }
+    .stat-card:nth-child(3) .stat-icon { background: var(--mint); }
+    .stat-value { display: block; font-size: 22px; font-weight: 850; letter-spacing: -.7px; }
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .subject-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .subject-card { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); transition: .18s ease; }
+    .subject-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-2px); }
+    .subject-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .subject-emoji { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 14px; background: var(--accent-bg); font-size: 22px; }
+    .subject-card h3 { margin: 13px 0 4px; font-size: 15px; }
+    .subject-card p { margin: 0; color: var(--muted); font-size: 11px; }
+    .text-link { padding: 0; border: 0; color: var(--accent-hover); background: transparent; font-size: 12px; font-weight: 800; }
+    .text-link:hover { text-decoration: underline; }
+    .empty-state { padding: 34px 20px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); background: rgba(255,255,255,.025); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); }
+    .panel { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+    .study-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: start; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .field.full { grid-column: 1 / -1; }
+    .input, .field select, .field textarea {
+      width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      color: var(--ink); background: var(--paper); font-size: 13px;
+    }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .manage-list { display: grid; gap: 12px; margin-top: 20px; }
+    .bank-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; }
+    .bank-row h3 { margin: 0 0 3px; font-size: 14px; }
+    .bank-row p { margin: 0; color: var(--muted); font-size: 11px; }
+    .row-actions { display: flex; align-items: center; gap: 7px; }
+    .question-list { display: grid; gap: 12px; margin-top: 18px; }
+    .question-card { padding: 17px; border: 1px solid var(--line); border-radius: 13px; }
+    .question-card-head { display: flex; justify-content: space-between; gap: 15px; }
+    .question-card h3 { margin: 0; font-size: 14px; line-height: 1.5; }
+    .question-code { margin: 13px 0 0; padding: 12px 14px; overflow-x: auto; border-radius: 9px; color: #a5d6ff; background: #0d1117; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+    .question-card ol { display: grid; gap: 6px; margin: 13px 0 0; padding-left: 22px; color: var(--muted); font-size: 12px; }
+    .question-card li.correct-option { color: var(--green); font-weight: 750; }
+    .question-explanation { margin-top: 12px; padding: 10px 12px; border-radius: 9px; color: var(--muted); background: #1f242c; font-size: 12px; line-height: 1.5; }
+    .study-card { min-height: 300px; }
+    .study-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+    .progress { height: 7px; margin: 14px 0 26px; overflow: hidden; border-radius: 99px; background: #253129; }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+    .study-question { margin: 0 0 21px; font-size: clamp(20px, 2.6vw, 27px); line-height: 1.4; letter-spacing: -.55px; }
+    .answer-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .answer-option { display: flex; align-items: center; gap: 11px; min-height: 57px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--white); text-align: left; line-height: 1.4; }
+    .answer-option:hover:not(:disabled) { border-color: var(--accent); background: #1b2635; }
+    .answer-option:disabled { cursor: default; }
+    .answer-letter { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; border-radius: 9px; color: var(--accent-hover); background: var(--accent-bg); font-size: 12px; font-weight: 850; }
+    .answer-option.correct { border-color: var(--green); background: #182b21; }
+    .answer-option.correct .answer-letter { color: #0d1117; background: var(--green); }
+    .answer-option.incorrect { border-color: var(--red); background: #321c1f; }
+    .answer-option.incorrect .answer-letter { color: #0d1117; background: var(--red); }
+    .feedback { margin-top: 17px; padding: 13px 15px; border-radius: 11px; font-size: 13px; line-height: 1.6; }
+    .feedback.good { color: #7ee787; background: #14251b; }
+    .feedback.bad { color: #ff7b72; background: #2b1b1d; }
+    .study-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 19px; }
+    .study-hint { color: var(--muted); font-size: 11px; }
+    .randomize-toggle { display: flex; align-items: center; gap: 9px; margin-top: 16px; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .randomize-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .result-card { padding: 32px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); text-align: center; }
+    .result-emoji { font-size: 52px; }
+    .result-card h2 { margin: 7px 0; font-size: 27px; }
+    .result-score { color: var(--accent); font-size: 43px; font-weight: 900; letter-spacing: -2px; }
+    .result-card p { color: var(--muted); font-size: 13px; }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 18px; background: rgba(0,0,0,.72); }
+    .modal { width: min(540px, 100%); max-height: min(90vh, 780px); overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+    .modal-header h2 { margin: 0; font-size: 19px; }
+    .modal-header p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .close-button { width: 32px; height: 32px; border: 0; border-radius: 9px; color: var(--muted); background: #1f242c; font-size: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .error-message { margin: 12px 0 0; color: var(--red); font-size: 12px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 20; max-width: min(380px, calc(100vw - 32px)); padding: 13px 17px; border-radius: 12px; color: var(--ink); background: #1f242c; box-shadow: var(--shadow); font-size: 13px; }
+    .hidden { display: none !important; }
+    body.quiz-mode { background: var(--paper); }
+    body.quiz-mode .app-shell { display: block; min-height: 100vh; padding: 0; }
+    body.quiz-mode .sidebar, body.quiz-mode .topbar { display: none; }
+    body.quiz-mode .main { display: flex; width: min(900px, 100%); min-height: 100vh; flex-direction: column; justify-content: center; padding: 28px 32px; }
+    body.quiz-mode #page-content { width: 100%; }
+    body.quiz-mode .study-layout { display: block; }
+    body.quiz-mode .study-layout > aside { display: none; }
+    body.quiz-mode .study-layout > .panel { width: min(780px, 100%); margin: 0 auto; }
+    body.quiz-mode .study-card { min-height: 0; padding: clamp(22px, 5vw, 46px); }
+    body.quiz-mode .study-question { font-size: clamp(24px, 4vw, 36px); }
+    body.quiz-mode .answer-option { min-height: 66px; font-size: 15px; }
+    body.quiz-mode .study-footer { margin-top: 24px; }
+    .study-meta-actions { display: flex; align-items: center; gap: 12px; }
+    .quiz-exit { min-height: 30px; padding: 5px 8px; }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 205px minmax(0,1fr); }
+      .main { padding: 30px 26px 48px; }
+      .subject-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .study-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .app-shell { display: block; padding-bottom: 66px; }
+      .sidebar { position: fixed; inset: auto 0 0; z-index: 5; display: block; width: 100%; height: auto; padding: 7px 9px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-right: 0; }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; margin: 0; }
+      .nav-button { display: grid; justify-items: center; gap: 3px; padding: 7px 3px; font-size: 10px; }
+      .nav-icon { font-size: 17px; }
+      .main { padding: 24px 16px 32px; }
+      .topbar { align-items: flex-start; margin-bottom: 21px; }
+      .topbar-note { display: none; }
+      .hero { grid-template-columns: minmax(0,1fr) 72px; min-height: 210px; padding: 24px 20px; border-radius: 17px; }
+      .hero-doodle { width: 66px; height: 66px; border-radius: 22px; font-size: 33px; }
+      .hero p { font-size: 12px; }
+      .hero .button { min-height: 38px; padding: 8px 11px; font-size: 12px; }
+      .stat-grid { gap: 8px; }
+      .stat-card { display: block; padding: 12px; }
+      .stat-icon { width: 34px; height: 34px; margin-bottom: 8px; font-size: 17px; }
+      .stat-value { font-size: 19px; }
+      .stat-label { font-size: 10px; }
+      .subject-grid { gap: 9px; }
+      .subject-card { padding: 13px; }
+      .subject-card h3 { font-size: 13px; }
+      .subject-emoji { width: 37px; height: 37px; font-size: 19px; }
+      .section-heading { align-items: flex-start; }
+      .section-heading .button { min-height: 35px; padding: 7px 9px; font-size: 11px; }
+      .form-grid, .select-row, .answer-list { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+      .bank-row { align-items: flex-start; }
+      .row-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .question-card-head { align-items: flex-start; }
+      body.quiz-mode .main { padding: 14px; }
+      body.quiz-mode .study-card { padding: 20px 16px; }
+      body.quiz-mode .study-meta-actions { gap: 5px; }
+      body.quiz-mode .quiz-exit { padding: 4px 6px; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">З</div><div class="brand-name">знай<span>.</span></div></div>
+      <div class="nav-label">ТВОЁ ПРОСТРАНСТВО</div>
+      <nav class="nav-list" aria-label="Основная навигация">
+        <button class="nav-button active" data-page="home"><span class="nav-icon">⌂</span>Главная</button>
+        <button class="nav-button" data-page="study"><span class="nav-icon">✳</span>Учиться</button>
+        <button class="nav-button" data-page="library"><span class="nav-icon">▤</span>Мои вопросы</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="backup-card">
+          <strong>Твои данные — у тебя</strong>
+          <p>Наборы сохраняются в этом браузере. Скачай JSON, чтобы перенести их или сделать копию.</p>
+          <button class="button small" data-action="export">↓ Экспорт JSON</button>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div><p class="eyebrow" id="page-eyebrow">ТВОЯ УЧЁБНАЯ СТУДИЯ</p><h1 id="page-title">Привет! Что будем учить?</h1></div>
+        <div class="topbar-note" id="today-note"></div>
+      </div>
+      <div id="page-content"></div>
+    </main>
+  </div>
+
+  <input id="import-file" class="hidden" type="file" accept=".json,application/json">
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "znai.study-data.v1";
+      const ALL_BANKS = "__all_banks__";
+      const letters = ["А", "Б", "В", "Г"];
+      const content = document.getElementById("page-content");
+      const modalRoot = document.getElementById("modal-root");
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const makeId = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const sampleData = {
+        version: 1,
+        subjects: [
+          { id: "math", name: "Математика", emoji: "📐", banks: [
+            { id: "math-basics", name: "Основы алгебры", description: "Разминка по формулам и уравнениям", questions: [
+              { id: "m1", question: "Чему равно значение выражения 3² + 4²?", options: ["25", "49", "14", "7"], correct: 0, explanation: "3² = 9, 4² = 16. Складываем: 9 + 16 = 25." },
+              { id: "m2", question: "Реши уравнение: 2x + 6 = 14", options: ["x = 3", "x = 4", "x = 5", "x = 10"], correct: 1, explanation: "Вычитаем 6 из обеих частей: 2x = 8. Делим на 2: x = 4." },
+              { id: "m3", question: "Чему равна сумма углов треугольника?", options: ["90°", "180°", "270°", "360°"], correct: 1, explanation: "Сумма внутренних углов любого треугольника равна 180°." }
+            ] }
+          ] },
+          { id: "it", name: "Информатика", emoji: "💻", banks: [
+            { id: "it-basics", name: "Основы программирования", description: "Переменные, алгоритмы и логика", questions: [
+              { id: "i1", question: "Какой тип данных обычно хранит значение «привет»?", options: ["Строка", "Целое число", "Булево значение", "Массив"], correct: 0, explanation: "Текст хранится в строковом типе (string)." },
+              { id: "i2", question: "Что выведет код: 2 + 3 * 4?", options: ["20", "14", "24", "9"], correct: 1, explanation: "Умножение выполняется раньше сложения: 2 + 12 = 14." }
+            ] }
+          ] },
+          { id: "english", name: "Английский", emoji: "🌍", banks: [
+            { id: "english-starter", name: "Everyday English", description: "Простые слова и выражения", questions: [
+              { id: "e1", question: "Выбери правильный перевод слова «яблоко».", options: ["Orange", "Apple", "Pear", "Bread"], correct: 1, explanation: "Apple — яблоко. Orange — апельсин, pear — груша." },
+              { id: "e2", question: "Как правильно сказать «Она читает»?", options: ["She read", "She reading", "She reads", "She do read"], correct: 2, explanation: "В Present Simple после he, she, it к глаголу добавляется окончание -s." }
+            ] }
+          ] }
+        ]
+      };
+
+      let data;
+      let page = "home";
+      let selectedSubjectId = "";
+      let selectedBankId = "";
+      let study = null;
+      let toastTimer;
+
+      function normalizeData(value) {
+        if (!value || value.version !== 1 || !Array.isArray(value.subjects)) {
+          throw new Error("Ожидается JSON с version: 1 и массивом subjects.");
+        }
+        const ids = new Set();
+        for (const subject of value.subjects) {
+          if (!subject || typeof subject.name !== "string" || !subject.name.trim() || !Array.isArray(subject.banks)) {
+            throw new Error("У каждого предмета должно быть название и список наборов.");
+          }
+          subject.id = String(subject.id || makeId());
+          if (ids.has(subject.id)) throw new Error("В JSON повторяется id предмета.");
+          ids.add(subject.id);
+          subject.emoji = typeof subject.emoji === "string" && subject.emoji ? subject.emoji : "📚";
+          for (const bank of subject.banks) {
+            if (!bank || typeof bank.name !== "string" || !bank.name.trim() || !Array.isArray(bank.questions)) {
+              throw new Error("У каждого набора должно быть название и список вопросов.");
+            }
+            bank.id = String(bank.id || makeId());
+            if (ids.has(bank.id)) throw new Error("В JSON повторяется id набора.");
+            ids.add(bank.id);
+            bank.description = typeof bank.description === "string" ? bank.description : "";
+            for (const question of bank.questions) {
+              if (!question || typeof question.question !== "string" || !question.question.trim()
+                  || !Array.isArray(question.options) || question.options.length !== 4
+                  || question.options.some((option) => typeof option !== "string" || !option.trim())
+                  || !Number.isInteger(question.correct) || question.correct < 0 || question.correct > 3) {
+                throw new Error("У каждого вопроса должен быть текст, четыре варианта и правильный ответ от 0 до 3.");
+              }
+              question.id = String(question.id || makeId());
+              if (ids.has(question.id)) throw new Error("В JSON повторяется id вопроса.");
+              ids.add(question.id);
+              question.explanation = typeof question.explanation === "string" ? question.explanation : "";
+              question.code = typeof question.code === "string" ? question.code : "";
+            }
+          }
+        }
+        return value;
+      }
+
+      function normalizeImportData(value) {
+        if (Array.isArray(value) || (value && Array.isArray(value.questions) && !Array.isArray(value.subjects))) {
+          const questions = Array.isArray(value) ? value : value.questions;
+          if (!questions.length) throw new Error("В JSON нет вопросов для импорта.");
+          const defaultSubject = Array.isArray(value) ? "Импортированные вопросы" : value.subject || value.name;
+          const subjects = new Map();
+          for (const question of questions) {
+            if (!question || typeof question !== "object" || Array.isArray(question)) {
+              throw new Error("Каждый элемент JSON-массива должен быть объектом-вопросом.");
+            }
+            const subjectName = String(question.subject || defaultSubject || "Импортированные вопросы").trim();
+            const bankName = String(question.topic || question.bank || "Общий набор").trim();
+            if (!subjectName || !bankName) throw new Error("У вопроса не должно быть пустого названия предмета или темы.");
+            let subject = subjects.get(subjectName.toLocaleLowerCase());
+            if (!subject) {
+              subject = { id: makeId(), name: subjectName, emoji: "📚", banks: [] };
+              subjects.set(subjectName.toLocaleLowerCase(), subject);
+            }
+            let bank = subject.banks.find((item) => item.name.toLocaleLowerCase() === bankName.toLocaleLowerCase());
+            if (!bank) {
+              bank = { id: makeId(), name: bankName, description: "", questions: [] };
+              subject.banks.push(bank);
+            }
+            bank.questions.push({
+              id: makeId(),
+              question: question.question,
+              options: question.options,
+              correct: Number(question.correct),
+              explanation: question.explanation,
+              code: question.code
+            });
+          }
+          value = { version: 1, subjects: [...subjects.values()] };
+        }
+        return normalizeData(value);
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+          throw new Error(`Не удалось сохранить данные в браузере: ${error.message}`);
+        }
+      }
+
+      function subjectById(id) { return data.subjects.find((subject) => subject.id === id); }
+      function bankById(id) {
+        for (const subject of data.subjects) {
+          const bank = subject.banks.find((item) => item.id === id);
+          if (bank) return { subject, bank };
+        }
+        return null;
+      }
+      function allBanks() {
+        return data.subjects.flatMap((subject) => subject.banks.map((bank) => ({ subject, bank })));
+      }
+      function ensureSelection() {
+        if (!subjectById(selectedSubjectId)) selectedSubjectId = data.subjects[0]?.id || "";
+        const subject = subjectById(selectedSubjectId);
+        if (selectedBankId !== ALL_BANKS && !subject?.banks.some((bank) => bank.id === selectedBankId)) selectedBankId = ALL_BANKS;
+      }
+      function showToast(message) {
+        const root = document.getElementById("toast-root");
+        root.innerHTML = `<div class="toast">${escapeHtml(message)}</div>`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3000);
+      }
+      function setPage(nextPage) {
+        page = nextPage;
+        if (page !== "study" || !study) document.body.classList.remove("quiz-mode");
+        if (page !== "study" || !study) ensureSelection();
+        document.querySelectorAll(".nav-button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.page === page);
+        });
+        const titles = {
+          home: ["ТВОЯ УЧЁБНАЯ СТУДИЯ", "Привет! Что будем учить?"],
+          study: ["ВРЕМЯ ЗАКРЕПИТЬ ЗНАНИЯ", "Выбирай набор и начинай"],
+          library: ["ТВОЯ КОЛЛЕКЦИЯ", "Предметы и вопросы"]
+        };
+        document.getElementById("page-eyebrow").textContent = titles[page][0];
+        document.getElementById("page-title").textContent = titles[page][1];
+        render();
+      }
+      function render() {
+        ensureSelection();
+        if (page === "home") renderHome();
+        else if (page === "study") renderStudy();
+        else renderLibrary();
+      }
+      function renderHome() {
+        const bankCount = allBanks().length;
+        const questionCount = allBanks().reduce((sum, item) => sum + item.bank.questions.length, 0);
+        content.innerHTML = `
+          <section class="hero">
+            <div class="hero-copy">
+              <p class="hero-kicker">Маленький шаг — большой прогресс</p>
+              <h2>Знания остаются,<br>когда ты практикуешься.</h2>
+              <p>Выбери предмет, открой набор вопросов и проверь себя в своём темпе.</p>
+              <button class="button" data-action="go-study">✳ Начать учиться</button>
+            </div>
+            <div class="hero-doodle" aria-hidden="true">✏️</div>
+          </section>
+          <div class="section-heading"><div><h2>Твоя коллекция</h2><p>Всё для следующей хорошей сессии</p></div><button class="text-link" data-action="go-library">Управлять →</button></div>
+          <section class="stat-grid" aria-label="Сводка коллекции">
+            <div class="stat-card"><div class="stat-icon">📚</div><div><span class="stat-value">${data.subjects.length}</span><span class="stat-label">предметов</span></div></div>
+            <div class="stat-card"><div class="stat-icon">🗂️</div><div><span class="stat-value">${bankCount}</span><span class="stat-label">наборов вопросов</span></div></div>
+            <div class="stat-card"><div class="stat-icon">💡</div><div><span class="stat-value">${questionCount}</span><span class="stat-label">вопросов</span></div></div>
+          </section>
+          <div class="section-heading"><div><h2>Предметы</h2><p>Выбери, что хочется повторить</p></div><button class="button small" data-action="add-subject">＋ Добавить предмет</button></div>
+          ${data.subjects.length ? `<section class="subject-grid">${data.subjects.map((subject) => `
+            <article class="subject-card">
+              <div class="subject-card-top"><div class="subject-emoji">${escapeHtml(subject.emoji)}</div><button class="text-link" data-action="study-subject" data-id="${escapeHtml(subject.id)}">Учить →</button></div>
+              <h3>${escapeHtml(subject.name)}</h3><p>${subject.banks.length} ${plural(subject.banks.length, "набор", "набора", "наборов")} · ${subject.banks.reduce((sum, bank) => sum + bank.questions.length, 0)} ${plural(subject.banks.reduce((sum, bank) => sum + bank.questions.length, 0), "вопрос", "вопроса", "вопросов")}</p>
+            </article>`).join("")}</section>` : `<div class="empty-state"><strong>Пока нет предметов</strong>Добавь предмет, чтобы создать свою первую базу вопросов.</div>`}
+        `;
+      }
+      function plural(number, one, few, many) {
+        const n = Math.abs(number) % 100;
+        const last = n % 10;
+        if (n > 10 && n < 20) return many;
+        if (last > 1 && last < 5) return few;
+        if (last === 1) return one;
+        return many;
+      }
+      function subjectOptions() {
+        return data.subjects.map((subject) => `<option value="${escapeHtml(subject.id)}" ${subject.id === selectedSubjectId ? "selected" : ""}>${escapeHtml(subject.emoji)} ${escapeHtml(subject.name)}</option>`).join("");
+      }
+      function bankOptions(subject) {
+        return (subject?.banks || []).map((bank) => `<option value="${escapeHtml(bank.id)}" ${bank.id === selectedBankId ? "selected" : ""}>${escapeHtml(bank.name)}</option>`).join("");
+      }
+      function studyBankOptions(subject) {
+        const questionsInSubject = (subject?.banks || []).reduce((total, bank) => total + bank.questions.length, 0);
+        return `<option value="${ALL_BANKS}" ${selectedBankId === ALL_BANKS ? "selected" : ""}>Все базы предмета (${questionsInSubject} ${plural(questionsInSubject, "вопрос", "вопроса", "вопросов")})</option>${bankOptions(subject)}`;
+      }
+      function renderStudy() {
+        if (study?.finished) return renderResults();
+        if (study) return renderQuestion();
+        const subject = subjectById(selectedSubjectId);
+        const banks = selectedBankId === ALL_BANKS
+          ? (subject?.banks || []).map((bank) => ({ subject, bank }))
+          : [bankById(selectedBankId)].filter(Boolean);
+        const questionCount = banks.reduce((total, item) => total + item.bank.questions.length, 0);
+        const selectedBank = selectedBankId === ALL_BANKS ? null : bankById(selectedBankId)?.bank;
+        content.innerHTML = `
+          <div class="study-layout">
+            <section class="panel">
+              <div class="section-heading" style="margin-top:0"><div><h2>Подготовься к сессии</h2><p>Выбери предмет и одну или все базы вопросов</p></div><span style="font-size:27px">🎯</span></div>
+              <div class="select-row">
+                <label class="field">Предмет<select id="study-subject" ${data.subjects.length ? "" : "disabled"}>${subjectOptions()}</select></label>
+                <label class="field">База вопросов<select id="study-bank" ${subject?.banks.length ? "" : "disabled"}>${studyBankOptions(subject)}</select></label>
+              </div>
+              ${questionCount ? `<div class="question-explanation" style="margin-top:17px"><strong>${selectedBank ? escapeHtml(selectedBank.name) : "Все базы предмета"}</strong><br>${selectedBank ? escapeHtml(selectedBank.description || "Практика по выбранной теме") : "Вопросы из всех наборов этого предмета"}<br><span style="color:var(--muted)">${questionCount} ${plural(questionCount, "вопрос", "вопроса", "вопросов")}</span></div>` : `<div class="empty-state" style="margin-top:16px"><strong>Нет вопросов для тренировки</strong>Добавь вопросы в выбранный предмет во вкладке «Мои вопросы».</div>`}
+              <label class="randomize-toggle"><input id="study-randomize" type="checkbox" checked>Перемешать вопросы и варианты ответов</label>
+              <button class="button primary" data-action="start-study" style="width:100%;margin-top:18px" ${questionCount ? "" : "disabled"}>Начать тренировку →</button>
+            </section>
+            <aside class="panel"><div class="subject-emoji" style="margin-bottom:13px">🌱</div><h2 style="margin:0 0 7px;font-size:17px">Без спешки</h2><p style="margin:0;color:var(--muted);font-size:12px;line-height:1.7">После каждого ответа увидишь правильный вариант и пояснение. Ошибки можно пройти ещё раз в конце.</p></aside>
+          </div>
+        `;
+        document.getElementById("study-subject")?.addEventListener("change", (event) => {
+          selectedSubjectId = event.target.value;
+          selectedBankId = ALL_BANKS;
+          renderStudy();
+        });
+        document.getElementById("study-bank")?.addEventListener("change", (event) => {
+          selectedBankId = event.target.value;
+          renderStudy();
+        });
+      }
+      function renderQuestion() {
+        const question = study.queue[study.index];
+        const total = study.queue.length;
+        const progress = Math.round(((study.index + (study.answered ? 1 : 0)) / total) * 100);
+        content.innerHTML = `
+          <section class="panel study-card">
+            <div class="study-meta">
+              <span>${escapeHtml(question.subjectName || study.subjectName)} · ${escapeHtml(question.bankName || study.bankName)}</span>
+              <div class="study-meta-actions"><span>Вопрос ${study.index + 1} из ${total}</span><button class="button ghost small quiz-exit" data-action="exit-study">В меню</button></div>
+            </div>
+            <div class="progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>
+            <h2 class="study-question">${escapeHtml(question.question)}</h2>
+            ${question.code ? `<pre class="question-code"><code>${escapeHtml(question.code)}</code></pre>` : ""}
+            <div class="answer-list">${question.options.map((option, index) => {
+              let state = "";
+              if (study.answered && index === question.correct) state = " correct";
+              else if (study.answered && index === study.chosen && index !== question.correct) state = " incorrect";
+              return `<button class="answer-option${state}" data-action="answer" data-index="${index}" ${study.answered ? "disabled" : ""}><span class="answer-letter">${letters[index]}</span><span>${escapeHtml(option)}</span></button>`;
+            }).join("")}</div>
+            ${study.answered ? `<div class="feedback ${study.chosen === question.correct ? "good" : "bad"}"><strong>${study.chosen === question.correct ? "Верно! Отличная работа." : `Пока не совсем. Правильный ответ: ${escapeHtml(question.options[question.correct])}.`}</strong>${question.explanation ? `<br>${escapeHtml(question.explanation)}` : ""}</div>` : ""}
+            <div class="study-footer"><span class="study-hint">${study.answered ? "Enter — дальше" : "Клавиши 1–4 — выбрать ответ"}</span><button class="button primary" data-action="next-question" ${study.answered ? "" : "disabled"}>${study.index + 1 === total ? "Результаты →" : "Дальше →"}</button></div>
+          </section>
+        `;
+      }
+      function renderResults() {
+        const total = study.queue.length;
+        const percentage = Math.round((study.score / total) * 100);
+        const wrongCount = study.wrong.length;
+        const emoji = percentage === 100 ? "🏆" : percentage >= 70 ? "✨" : "🌱";
+        const title = percentage === 100 ? "Идеальный результат!" : percentage >= 70 ? "Ты отлично справился!" : "Практика делает сильнее";
+        content.innerHTML = `
+          <section class="result-card">
+            <div class="result-emoji">${emoji}</div><h2>${title}</h2><div class="result-score">${percentage}%</div>
+            <p>Правильных ответов: <strong>${study.score} из ${total}</strong>${wrongCount ? ` · Ошибок: ${wrongCount}` : ""}</p>
+            <div class="result-actions"><button class="button primary" data-action="restart-study">Пройти ещё раз</button>${wrongCount ? `<button class="button" data-action="retry-wrong">Повторить ошибки (${wrongCount})</button>` : ""}<button class="button" data-action="study-home">К выбору наборов</button></div>
+          </section>
+        `;
+      }
+      function renderLibrary() {
+        ensureSelection();
+        const selectedSubject = subjectById(selectedSubjectId);
+        if (selectedBankId === ALL_BANKS) selectedBankId = selectedSubject?.banks[0]?.id || "";
+        const selectedBank = bankById(selectedBankId)?.bank;
+        content.innerHTML = `
+          <section class="panel">
+            <div class="section-heading" style="margin-top:0">
+              <div><h2>Предметы и базы</h2><p>Создавай свои темы, наборы и вопросы</p></div>
+              <button class="button primary small" data-action="add-subject">＋ Новый предмет</button>
+            </div>
+            ${data.subjects.length ? `<div class="select-row">
+              <label class="field">Предмет<select id="library-subject">${subjectOptions()}</select></label>
+              <label class="field">Набор вопросов<select id="library-bank" ${selectedSubject?.banks.length ? "" : "disabled"}>${bankOptions(selectedSubject)}</select></label>
+            </div>` : `<div class="empty-state"><strong>Коллекция пока пуста</strong>Создай предмет — затем добавь в него наборы и вопросы.</div>`}
+            ${selectedSubject ? `<div class="manage-list">
+              <div class="bank-row">
+                <div><h3>${escapeHtml(selectedSubject.emoji)} ${escapeHtml(selectedSubject.name)}</h3><p>${selectedSubject.banks.length} ${plural(selectedSubject.banks.length, "набор", "набора", "наборов")} в предмете</p></div>
+                <div class="row-actions"><button class="button small" data-action="rename-subject" data-id="${escapeHtml(selectedSubject.id)}">Переименовать</button><button class="button small danger" data-action="delete-subject" data-id="${escapeHtml(selectedSubject.id)}">Удалить предмет</button></div>
+              </div>
+              <div class="bank-row">
+                <div><h3>${selectedBank ? escapeHtml(selectedBank.name) : "Наборы вопросов"}</h3><p>${selectedBank ? `${selectedBank.questions.length} вопросов · ${escapeHtml(selectedBank.description || "Без описания")}` : "Добавь набор, чтобы сгруппировать вопросы по теме"}</p></div>
+                <div class="row-actions">${selectedBank ? `<button class="button small" data-action="rename-bank" data-id="${escapeHtml(selectedBank.id)}">Изменить</button><button class="button small danger" data-action="delete-bank" data-id="${escapeHtml(selectedBank.id)}">Удалить набор</button>` : ""}<button class="button small" data-action="add-bank">＋ Набор</button></div>
+              </div>
+            </div>` : ""}
+          </section>
+          ${selectedBank ? `<div class="section-heading"><div><h2>Вопросы набора</h2><p>${escapeHtml(selectedSubject.name)} / ${escapeHtml(selectedBank.name)}</p></div><button class="button primary small" data-action="add-question">＋ Добавить вопрос</button></div>
+            ${selectedBank.questions.length ? `<section class="question-list">${selectedBank.questions.map((question, index) => `
+              <article class="question-card">
+                <div class="question-card-head"><h3>${index + 1}. ${escapeHtml(question.question)}</h3><div class="row-actions"><button class="button small" data-action="edit-question" data-id="${escapeHtml(question.id)}">Изменить</button><button class="button small danger" data-action="delete-question" data-id="${escapeHtml(question.id)}" aria-label="Удалить вопрос">Удалить</button></div></div>
+                ${question.code ? `<pre class="question-code"><code>${escapeHtml(question.code)}</code></pre>` : ""}
+                <ol type="A">${question.options.map((option, optionIndex) => `<li class="${optionIndex === question.correct ? "correct-option" : ""}">${escapeHtml(option)}${optionIndex === question.correct ? " ✓" : ""}</li>`).join("")}</ol>
+                ${question.explanation ? `<div class="question-explanation">${escapeHtml(question.explanation)}</div>` : ""}
+              </article>`).join("")}</section>` : `<div class="empty-state"><strong>В этом наборе пока нет вопросов</strong>Добавь первый вопрос и четыре варианта ответа.</div>`}` : ""}
+          <div class="section-heading"><div><h2>Резервная копия</h2><p>Сохрани вопросы в JSON или загрузи копию</p></div></div>
+          <section class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+            <span style="color:var(--muted);font-size:12px">JSON удобно хранить и переносить между устройствами.</span>
+            <div class="row-actions"><button class="button small" data-action="import">↑ Импорт JSON</button><button class="button small" data-action="export">↓ Экспорт JSON</button></div>
+          </section>
+        `;
+        document.getElementById("library-subject")?.addEventListener("change", (event) => {
+          selectedSubjectId = event.target.value;
+          selectedBankId = subjectById(selectedSubjectId)?.banks[0]?.id || "";
+          renderLibrary();
+        });
+        document.getElementById("library-bank")?.addEventListener("change", (event) => {
+          selectedBankId = event.target.value;
+          renderLibrary();
+        });
+      }
+      function openModal(title, subtitle, body, onSave) {
+        modalRoot.innerHTML = `<div class="modal-backdrop" data-action="dismiss-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><h2 id="modal-title">${escapeHtml(title)}</h2><p>${escapeHtml(subtitle)}</p></div><button class="close-button" data-action="close-modal" aria-label="Закрыть">×</button></div><form id="modal-form">${body}<p class="error-message hidden" id="modal-error" role="alert"></p><div class="modal-actions"><button type="button" class="button" data-action="close-modal">Отмена</button><button type="submit" class="button primary">Сохранить</button></div></form></section></div>`;
+        modalRoot.querySelector(".modal-backdrop").addEventListener("click", (event) => {
+          if (event.target === event.currentTarget) closeModal();
+        });
+        modalRoot.querySelector("#modal-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const error = modalRoot.querySelector("#modal-error");
+          try {
+            onSave(new FormData(event.currentTarget));
+            closeModal();
+            render();
+          } catch (problem) {
+            error.textContent = problem.message;
+            error.classList.remove("hidden");
+          }
+        });
+        modalRoot.querySelector(".input, select, textarea")?.focus();
+      }
+      function closeModal() { modalRoot.innerHTML = ""; }
+      function subjectModal(subject) {
+        const editing = Boolean(subject);
+        openModal(editing ? "Изменить предмет" : "Новый предмет", "Предмет — это отдельная область обучения.", `
+          <div class="form-grid">
+            <label class="field">Название предмета<input class="input" name="name" maxlength="60" required value="${escapeHtml(subject?.name || "")}" placeholder="Например, Биология"></label>
+            <label class="field">Эмодзи<input class="input" name="emoji" maxlength="8" value="${escapeHtml(subject?.emoji || "📚")}" placeholder="📚"></label>
+          </div>`, (form) => {
+          const name = String(form.get("name") || "").trim();
+          const emoji = String(form.get("emoji") || "").trim() || "📚";
+          if (!name) throw new Error("Введи название предмета.");
+          if (data.subjects.some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase() && item.id !== subject?.id)) throw new Error("Предмет с таким названием уже есть.");
+          if (editing) { subject.name = name; subject.emoji = emoji; }
+          else {
+            const created = { id: makeId(), name, emoji, banks: [] };
+            data.subjects.push(created);
+            selectedSubjectId = created.id;
+            selectedBankId = "";
+          }
+          persist();
+          showToast(editing ? "Предмет обновлён" : "Предмет добавлен");
+        });
+      }
+      function bankModal(bank) {
+        const editing = Boolean(bank);
+        if (!selectedSubjectId) { showToast("Сначала добавь предмет"); return; }
+        openModal(editing ? "Изменить набор" : "Новый набор вопросов", `Предмет: ${subjectById(selectedSubjectId).name}`, `
+          <div class="form-grid">
+            <label class="field full">Название набора<input class="input" name="name" maxlength="80" required value="${escapeHtml(bank?.name || "")}" placeholder="Например, Клетка и её строение"></label>
+            <label class="field full">Описание<textarea name="description" maxlength="240" placeholder="Коротко о теме набора">${escapeHtml(bank?.description || "")}</textarea></label>
+          </div>`, (form) => {
+          const name = String(form.get("name") || "").trim();
+          const description = String(form.get("description") || "").trim();
+          const subject = subjectById(selectedSubjectId);
+          if (!name) throw new Error("Введи название набора.");
+          if (subject.banks.some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase() && item.id !== bank?.id)) throw new Error("В этом предмете уже есть такой набор.");
+          if (editing) { bank.name = name; bank.description = description; }
+          else {
+            const created = { id: makeId(), name, description, questions: [] };
+            subject.banks.push(created);
+            selectedBankId = created.id;
+          }
+          persist();
+          showToast(editing ? "Набор обновлён" : "Набор добавлен");
+        });
+      }
+      function questionModal(question) {
+        const pair = bankById(selectedBankId);
+        if (!pair) { showToast("Сначала выбери набор вопросов"); return; }
+        const editing = Boolean(question);
+        const options = question?.options || ["", "", "", ""];
+        openModal(editing ? "Изменить вопрос" : "Новый вопрос", `${pair.subject.name} / ${pair.bank.name}`, `
+          <div class="form-grid">
+            <label class="field full">Текст вопроса<textarea name="question" maxlength="500" required placeholder="Напиши вопрос...">${escapeHtml(question?.question || "")}</textarea></label>
+            ${options.map((option, index) => `<label class="field">${letters[index]} · Вариант ответа<input class="input" name="option${index}" maxlength="180" required value="${escapeHtml(option)}" placeholder="Вариант ${index + 1}"></label>`).join("")}
+            <label class="field full">Правильный ответ<select name="correct">${options.map((_, index) => `<option value="${index}" ${index === (question?.correct ?? 0) ? "selected" : ""}>${letters[index]} · Вариант ${index + 1}</option>`).join("")}</select></label>
+            <label class="field full">Код или пример <span style="font-weight:400">(необязательно)</span><textarea name="code" maxlength="3000" placeholder="Вставь код или фрагмент для вопроса">${escapeHtml(question?.code || "")}</textarea></label>
+            <label class="field full">Объяснение ответа <span style="font-weight:400">(необязательно)</span><textarea name="explanation" maxlength="500" placeholder="Почему этот ответ правильный?">${escapeHtml(question?.explanation || "")}</textarea></label>
+          </div>`, (form) => {
+          const text = String(form.get("question") || "").trim();
+          const answers = [0, 1, 2, 3].map((index) => String(form.get(`option${index}`) || "").trim());
+          if (!text || answers.some((answer) => !answer)) throw new Error("Заполни вопрос и все четыре варианта ответа.");
+          const updated = { id: question?.id || makeId(), question: text, options: answers, correct: Number(form.get("correct")), explanation: String(form.get("explanation") || "").trim(), code: String(form.get("code") || "").trim() };
+          if (editing) Object.assign(question, updated);
+          else pair.bank.questions.push(updated);
+          persist();
+          showToast(editing ? "Вопрос обновлён" : "Вопрос добавлен");
+        });
+      }
+      function confirmDelete(message, action) {
+        if (!globalThis.confirm(message)) return;
+        action();
+        persist();
+        render();
+        showToast("Удалено");
+      }
+      function shuffleInPlace(items) {
+        for (let index = items.length - 1; index > 0; index--) {
+          const target = Math.floor(Math.random() * (index + 1));
+          [items[index], items[target]] = [items[target], items[index]];
+        }
+      }
+      function beginStudy(questions, subjectName, bankName, randomize) {
+        if (!questions.length) { showToast("В выбранном наборе пока нет вопросов"); return; }
+        const queue = questions.map((question) => {
+          const options = question.options.map((text, index) => ({ text, index }));
+          if (randomize) shuffleInPlace(options);
+          return { ...question, options: options.map((option) => option.text), correct: options.findIndex((option) => option.index === question.correct) };
+        });
+        if (randomize) shuffleInPlace(queue);
+        study = { queue, subjectName, bankName, randomize, index: 0, answered: false, chosen: -1, score: 0, wrong: [], finished: false };
+        page = "study";
+        document.body.classList.add("quiz-mode");
+        document.querySelectorAll(".nav-button").forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+        document.getElementById("page-eyebrow").textContent = "ВРЕМЯ ЗАКРЕПИТЬ ЗНАНИЯ";
+        document.getElementById("page-title").textContent = "Хорошая работа — один вопрос за раз";
+        render();
+      }
+      function exportData() {
+        const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "znai-questions.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("JSON-файл скачан");
+      }
+      async function importData(file) {
+        if (!file) return;
+        try {
+          const parsed = normalizeImportData(JSON.parse(await file.text()));
+          if (!globalThis.confirm("Импорт заменит текущие предметы, наборы и вопросы. Продолжить?")) return;
+          data = parsed;
+          selectedSubjectId = "";
+          selectedBankId = "";
+          persist();
+          ensureSelection();
+          setPage("library");
+          showToast("Вопросы импортированы");
+        } catch (error) {
+          showToast(`Не удалось импортировать: ${error.message}`);
+        } finally {
+          document.getElementById("import-file").value = "";
+        }
+      }
+      function handleAction(button) {
+        const action = button.dataset.action;
+        const id = button.dataset.id;
+        if (action === "go-study") { study = null; setPage("study"); }
+        else if (action === "go-library") setPage("library");
+        else if (action === "add-subject") subjectModal();
+        else if (action === "rename-subject") subjectModal(subjectById(id));
+        else if (action === "delete-subject") {
+          const subject = subjectById(id);
+          confirmDelete(`Удалить предмет «${subject.name}» и все его наборы с вопросами?`, () => {
+            data.subjects = data.subjects.filter((item) => item.id !== id);
+          });
+        } else if (action === "add-bank") bankModal();
+        else if (action === "rename-bank") bankModal(bankById(id)?.bank);
+        else if (action === "delete-bank") {
+          const pair = bankById(id);
+          confirmDelete(`Удалить набор «${pair.bank.name}» и все вопросы в нём?`, () => {
+            pair.subject.banks = pair.subject.banks.filter((bank) => bank.id !== id);
+          });
+        } else if (action === "add-question") questionModal();
+        else if (action === "edit-question") questionModal(bankById(selectedBankId)?.bank.questions.find((item) => item.id === id));
+        else if (action === "delete-question") {
+          const pair = bankById(selectedBankId);
+          const question = pair?.bank.questions.find((item) => item.id === id);
+          confirmDelete("Удалить этот вопрос?", () => {
+            pair.bank.questions = pair.bank.questions.filter((item) => item.id !== id);
+          });
+        } else if (action === "study-subject") {
+          const subject = subjectById(id);
+          selectedSubjectId = id;
+          selectedBankId = ALL_BANKS;
+          study = null;
+          setPage("study");
+        } else if (action === "start-study") {
+          const subject = subjectById(selectedSubjectId);
+          const selectedBanks = selectedBankId === ALL_BANKS
+            ? (subject?.banks || []).map((bank) => ({ subject, bank }))
+            : [bankById(selectedBankId)].filter(Boolean);
+          const questions = selectedBanks.flatMap(({ subject: bankSubject, bank }) => bank.questions.map((question) => ({
+            ...question,
+            subjectName: bankSubject.name,
+            bankName: bank.name
+          })));
+          if (subject) beginStudy(questions, subject.name, selectedBankId === ALL_BANKS ? "Все базы предмета" : selectedBanks[0]?.bank.name || "", document.getElementById("study-randomize")?.checked ?? true);
+        } else if (action === "answer" && study && !study.answered) {
+          const question = study.queue[study.index];
+          study.chosen = Number(button.dataset.index);
+          study.answered = true;
+          if (study.chosen === question.correct) study.score++;
+          else study.wrong.push(question);
+          renderQuestion();
+        } else if (action === "next-question" && study?.answered) {
+          if (study.index + 1 < study.queue.length) { study.index++; study.answered = false; study.chosen = -1; renderQuestion(); }
+          else { study.finished = true; renderResults(); }
+        } else if (action === "restart-study" && study) beginStudy(study.queue, study.subjectName, study.bankName, false);
+        else if (action === "retry-wrong" && study?.wrong.length) beginStudy(study.wrong, study.subjectName, study.bankName, false);
+        else if (action === "study-home") { study = null; setPage("study"); }
+        else if (action === "exit-study") { study = null; setPage("study"); }
+        else if (action === "export") exportData();
+        else if (action === "import") document.getElementById("import-file").click();
+        else if (action === "close-modal") closeModal();
+        else if (action === "dismiss-modal" && button.target === button) closeModal();
+      }
+
+      document.addEventListener("click", (event) => {
+        const nav = event.target.closest("[data-page]");
+        if (nav) {
+          if (nav.dataset.page === "study") study = null;
+          setPage(nav.dataset.page);
+          return;
+        }
+        const button = event.target.closest("[data-action]");
+        if (button) handleAction(button);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (page !== "study" || !study || study.finished || modalRoot.childElementCount) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+        if (!study.answered && /^[1-4]$/.test(event.key)) {
+          content.querySelector(`[data-action="answer"][data-index="${Number(event.key) - 1}"]`)?.click();
+        } else if (study.answered && event.key === "Enter") {
+          event.preventDefault();
+          content.querySelector('[data-action="next-question"]')?.click();
+        }
+      });
+      document.getElementById("import-file").addEventListener("change", (event) => importData(event.target.files[0]));
+      document.getElementById("today-note").textContent = new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+
+      async function initialize() {
+        let warning = "";
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            try {
+              data = normalizeData(JSON.parse(saved));
+            } catch (error) {
+              warning = `Не удалось прочитать сохранённые данные (${error.message}). Загружаю начальный набор.`;
+            }
+          }
+          if (!data) {
+            try {
+              const response = await fetch("./questions.json", { cache: "no-store" });
+              if (!response.ok) throw new Error(`questions.json: HTTP ${response.status}`);
+              data = normalizeData(await response.json());
+            } catch (error) {
+              console.error("Не удалось загрузить questions.json:", error);
+              warning = warning || `Не удалось загрузить questions.json (${error.message}); показаны встроенные примеры.`;
+              data = normalizeData(sampleData);
+            }
+            persist();
+          }
+          setPage("home");
+          if (warning) showToast(warning);
+        } catch (error) {
+          console.error(error);
+          content.innerHTML = `<div class="empty-state"><strong>Не удалось загрузить данные</strong>${escapeHtml(error.message)}</div>`;
+        }
+      }
+      initialize();
+    })();
+  </script>
+</body>
+</html>
